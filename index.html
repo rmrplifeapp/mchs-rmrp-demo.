@@ -1,137 +1,124 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#111a20">
-<title>МЧС RMRP — Ижевск 3D</title>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#111a20"><title>МЧС: Ижевск — 2D</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#f5f7f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}#scene{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}.panel{background:#101a20e8;border:1px solid #ffffff25;border-radius:15px;padding:10px 13px;box-shadow:0 6px 24px #0005;backdrop-filter:blur(10px)}.brand{font-weight:950;letter-spacing:1px;color:#ffc15c;font-size:14px}.sub{font-size:11px;color:#c5d0d4;margin-top:4px}.stats{text-align:right;font-size:12px;line-height:1.55;white-space:nowrap}.stats b{color:#fff}.mission{position:absolute;top:calc(env(safe-area-inset-top) + 82px);left:12px;max-width:min(310px,78vw);font-size:12px;line-height:1.4}.mission strong{display:block;color:#ffca70;margin-bottom:4px}.toast{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);background:#101a20ed;border:1px solid #ffbd55;border-radius:15px;padding:14px 18px;text-align:center;font-weight:850;font-size:17px;max-width:84vw;display:none;pointer-events:auto}.bottom{position:absolute;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.joy{width:128px;height:128px;flex:0 0 128px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#4c6874e8,#14232be8 70%);border:3px solid #d9e7e877;position:relative;pointer-events:auto;touch-action:none;box-shadow:0 8px 24px #0008,inset 0 2px 9px #ffffff20}.stick{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff,#b8c8cd 58%,#647b84);border:2px solid #f4fbff;position:absolute;left:50%;top:50%;margin:-27px;box-shadow:0 4px 14px #000b;pointer-events:none}.actions{display:grid;grid-template-columns:repeat(2,68px);gap:8px;pointer-events:auto}.act{width:68px;height:61px;border-radius:16px;border:1px solid #ffffff55;background:#13212be8;color:#fff;font-size:10px;font-weight:900;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;touch-action:manipulation}.act span{font-size:23px}.act.primary{background:#c96d22ed;border-color:#ffc06b}#start{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(#0b141bdc,#0b141be8),radial-gradient(ellipse at center,#365348,#0b141b)}.intro{max-width:440px;width:100%;background:#15232c;border:1px solid #ffffff25;border-radius:22px;padding:24px;box-shadow:0 20px 70px #0009}.intro h1{font-size:27px;margin:8px 0}.intro p{color:#b4c2c9;line-height:1.5;font-size:14px}.intro button{width:100%;padding:16px;border:0;border-radius:13px;background:#e58b32;color:#171717;font-size:16px;font-weight:900;margin-top:12px}.tag{color:#9fe2cb;font-size:11px;font-weight:800;letter-spacing:1.5px}
-@media(min-width:800px){.joy{width:112px;height:112px;flex-basis:112px}.actions{display:flex}.act{width:84px;height:72px}}
-</style>
-</head>
-<body>
-<div id="scene"></div>
-<div id="hud">
- <div class="top"><div class="panel"><div class="brand">🚒 МЧС · ИЖЕВСК</div><div class="sub">Пожарный-спасатель · Дежурная смена</div></div><div class="panel stats">💰 <b id="money">0 ₽</b><br>⭐ <b id="xp">0</b> баллов<br><b id="clock">00:00</b><br>💧 <b id="water">100%</b></div></div>
- <div class="panel mission"><strong>ДИСПЕТЧЕРСКАЯ</strong><span id="missionText">Заступите на смену. Ижевск ждёт.</span></div>
- <div class="toast" id="toast"></div>
- <div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="vehicle"><span>🚒</span>МАШИНА</button><button class="act" id="interact"><span>✋</span>ДЕЙСТВИЕ</button><button class="act" id="siren"><span>🚨</span>СИРЕНА</button><button class="act primary" id="hose"><span>💦</span>ТУШИТЬ</button></div></div>
-</div>
-<div id="start"><div class="intro"><div class="tag">IZHEVSK · 3D CITY PROTOTYPE</div><h1>МЧС: Ижевск</h1><p>Новая 3D-сцена города. Исследуйте улицы, дворы и набережную Ижевского пруда. Садитесь в пожарную Газель и отправляйтесь на вызовы.</p><p>Управление: джойстик — движение, кнопка «Машина» — сесть или выйти. Для объёмной сцены требуется интернет для загрузки 3D-движка.</p><button id="play">ЗАСТУПИТЬ НА СМЕНУ</button></div></div>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-const root=document.getElementById('scene');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc3cf);scene.fog=new THREE.Fog(0x9fc3cf,150,520);
-const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,900);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe4f5ff,0x59614a,2.0));
-const sun=new THREE.DirectionalLight(0xffedcf,2.4);sun.position.set(-90,150,80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;sun.shadow.bias=-.0002;scene.add(sun);
-const mat=(color,rough=.85,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const grass=mat(0x557d52),asphalt=mat(0x343b3e),sidewalk=mat(0xb9b7a9),lineMat=mat(0xe7dfb8),waterMat=new THREE.MeshStandardMaterial({color:0x398da5,roughness:.25,metalness:.18});
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,520),grass);ground.rotation.x=-Math.PI/2;ground.position.y=-.12;ground.receiveShadow=true;scene.add(ground);
-function box(parent,x,y,z,w,h,d,m,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;parent.add(o);return o}
-function road(x,z,w,d){box(scene,x,-.025,z,w,.16,d,asphalt,false);const sw=.0;box(scene,x-w/2-2,-.005,z,4,.2,d,sidewalk,false);box(scene,x+w/2+2,-.005,z,4,.2,d,sidewalk,false);box(scene,x,-.005,z-d/2-2,w,.2,4,sidewalk,false);box(scene,x,-.005,z+d/2+2,w,.2,4,sidewalk,false)}
-// Street grid with broad avenues and smaller local streets
-for(let z=-180;z<=180;z+=90)road(0,z,430,18);
-for(let x=-180;x<=180;x+=90)road(x,0,18,430);
-for(let z=-135;z<=135;z+=90)for(let x=-135;x<=135;x+=90){for(let k=-1;k<=1;k++){box(scene,x+k*5,.065,z,2.1,.025,13,lineMat,false);box(scene,x,.065,z+k*5,13,.025,2.1,lineMat,false)}}
-// Crosswalks, lane dashes, curbs
-for(let z=-180;z<=180;z+=90)for(let x=-205;x<=205;x+=25)box(scene,x,.07,z,1.1,.025,.22,lineMat,false);
-for(let x=-180;x<=180;x+=90)for(let z=-205;z<=205;z+=25)box(scene,x,.07,z,.22,.025,1.1,lineMat,false);
-for(let z=-135;z<=135;z+=90)for(let x=-135;x<=135;x+=90){for(let k=0;k<5;k++)box(scene,x-9+k*4,.09,z-11,2.2,.03,.8,mat(0xf0eee4),false)}
-// Pond / Izhevsk reservoir and landscaped embankment, north side of the district
-box(scene,0,-.02,-238,470,.12,65,mat(0x354d43),false);const pond=new THREE.Mesh(new THREE.PlaneGeometry(460,58),waterMat);pond.rotation.x=-Math.PI/2;pond.position.set(0,.06,-238);scene.add(pond);
-for(let i=0;i<42;i++){let x=-220+i*10;const ripple=new THREE.Mesh(new THREE.BoxGeometry(3,.025,.13),mat(0x9dd4d8,.3));ripple.position.set(x,.14,-238+Math.sin(i*1.7)*20);scene.add(ripple)}
-// waterfront promenade and rail
-box(scene,0,.08,-198,460,.24,7,mat(0xc5c1ae),false);box(scene,0,1.05,-202,460,.12,.18,mat(0x606d68),false);
-for(let x=-225;x<=225;x+=12)box(scene,x,.55,-202,.13,1,.13,mat(0x66736d),false);
-// Procedural city buildings: varied residential blocks, shops, civic buildings and industrial quarter
-const palettes=[0xc9c1ad,0xb8c3c4,0xd1b7a0,0xaaa99e,0xd0c8b7,0x9daeb0,0xb8b3a5];
-function building(x,z,w,d,h,kind='home',seed=0){
- const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
- const base=mat(palettes[seed%palettes.length]),dark=mat(0x4c5659),glass=new THREE.MeshStandardMaterial({color:0x6f9eae,roughness:.35,metalness:.15,emissive:0x152c35});
- box(g,0,h/2,0,w,h,d,base);box(g,0,h+.25,0,w+1,.5,d+1,kind==='factory'?mat(0x5d6868):mat(0x737b78));
- // Facade window grid, front and side
- const floors=Math.max(2,Math.floor(h/3.15)),cols=Math.max(2,Math.floor(w/3.5));
- for(let f=0;f<floors;f++)for(let c=0;c<cols;c++){let xx=-w/2+1.6+c*(w-3)/(cols-1),yy=2+f*3.05;
- box(g,xx,yy,d/2+.035,.95,1.55,.09,glass,false);
- box(g,w/2+.035,yy,-d/2+1.7+c*(d-3)/(cols-1),.09,1.55,.95,glass,false)}
- // entrance, canopy, signs and roof equipment
- box(g,0,1.25,d/2+.12,2.2,2.5,.18,dark,false);box(g,0,2.65,d/2+.32,3.8,.22,.75,mat(0xd7d0bc),false);
- if(kind==='factory'){box(g,-w*.22,h+.8,0,5,1.1,5,mat(0x596366));box(g,w*.22,h+2,0,2.4,4,2.4,mat(0x777e7a))}
- if(kind==='shop'||kind==='civic'){box(g,0,h*.72,d/2+.1,w*.52,1.1,.12,mat(kind==='shop'?0xb44f3c:0x3e7180),false)}
- return g;
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#18251e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:calc(env(safe-area-inset-top) + 9px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px}.panel{background:#111c20eF;border:1px solid #ffffff25;border-radius:13px;padding:9px 11px;box-shadow:0 5px 20px #0006;backdrop-filter:blur(8px)}.brand{font-weight:950;color:#ffc15c;font-size:13px;letter-spacing:.7px}.sub{font-size:10px;color:#c5d0d4;margin-top:3px}.stats{text-align:right;font-size:11px;line-height:1.55;white-space:nowrap}.stats b{color:#fff}.mission{position:absolute;top:calc(env(safe-area-inset-top) + 72px);left:10px;max-width:min(300px,78vw);font-size:11px;line-height:1.4}.mission strong{display:block;color:#ffca70;margin-bottom:3px}.bottom{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.joy{width:120px;height:120px;flex:0 0 120px;border-radius:50%;background:#172a31df;border:2px solid #d9e7e877;position:relative;pointer-events:auto;touch-action:none;box-shadow:0 8px 24px #0008}.stick{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff,#b8c8cd 58%,#647b84);border:2px solid #f4fbff;position:absolute;left:50%;top:50%;margin:-26px;pointer-events:none}.actions{display:grid;grid-template-columns:repeat(2,65px);gap:7px;pointer-events:auto}.act{width:65px;height:58px;border-radius:14px;border:1px solid #ffffff55;background:#13212bed;color:#fff;font-size:9px;font-weight:900;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;touch-action:manipulation}.act span{font-size:21px}.act.primary{background:#bd6425ed;border-color:#ffc06b}#start{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(#0b141bdc,#0b141be8),radial-gradient(ellipse at center,#365348,#0b141b)}.intro{max-width:430px;width:100%;background:#15232c;border:1px solid #ffffff25;border-radius:22px;padding:23px;box-shadow:0 20px 70px #0009}.intro h1{font-size:27px;margin:8px 0}.intro p{color:#b4c2c9;line-height:1.5;font-size:13px}.intro button{width:100%;padding:16px;border:0;border-radius:13px;background:#e58b32;color:#171717;font-size:16px;font-weight:900;margin-top:10px}.tag{color:#9fe2cb;font-size:11px;font-weight:800;letter-spacing:1.5px}.toast{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);background:#101a20f2;border:1px solid #ffbd55;border-radius:14px;padding:12px 16px;text-align:center;font-weight:850;font-size:15px;max-width:85vw;display:none}.hint{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 75px);font-size:10px;color:#dce7dc;background:#17251dcc;padding:6px 9px;border-radius:9px}
+@media(min-width:700px){.joy{width:110px;height:110px;flex-basis:110px}.actions{display:flex}.act{width:78px;height:68px}}
+</style></head><body>
+<canvas id="game"></canvas>
+<div id="hud"><div class="top"><div class="panel"><div class="brand">🚒 МЧС · ИЖЕВСК</div><div class="sub">Дежурная смена · Городской округ</div></div><div class="panel stats">💰 <b id="money">0 ₽</b><br>⭐ <b id="xp">0</b> баллов<br>💧 <b id="water">100%</b><br><b id="clock">00:00</b></div></div>
+<div class="panel mission"><strong>ДИСПЕТЧЕРСКАЯ</strong><span id="missionText">Заступите на смену. Ижевск ждёт.</span></div><div class="hint" id="hint">Джойстик — ходьба / руль</div><div class="toast" id="toast"></div>
+<div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="vehicle"><span>🚒</span>МАШИНА</button><button class="act" id="interact"><span>✋</span>ДЕЙСТВИЕ</button><button class="act" id="siren"><span>🚨</span>СИРЕНА</button><button class="act primary" id="hose"><span>💦</span>ТУШИТЬ</button></div></div></div>
+<div id="start"><div class="intro"><div class="tag">IZHEVSK · TOP-DOWN 2D</div><h1>МЧС: Ижевск</h1><p>Полноценная 2D-версия: вид сверху, кварталы, дворы, набережная пруда, пожарная часть и живой транспорт.</p><p><b>Пешком:</b> джойстик — движение. <b>В машине:</b> джойстик — газ и поворот, отпусти — торможение. Столкновения, инерция и препятствия работают.</p><button id="play">ЗАСТУПИТЬ НА СМЕНУ</button></div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
+let W=innerWidth,H=innerHeight,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const WORLD=1900, roads=[250,550,850,1150,1450,1750], roadW=92, rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+let cam={x:850,y:850,zoom:1},running=false,time=0,money=0,xp=0,water=100,siren=false,job=null,callIn=5,toastT=0,toastEl=document.getElementById('toast'),joy={x:0,y:0},hoseHeld=false,inTruck=false;
+const buildings=[],trees=[],parked=[],traffic=[],walkers=[],fires=[];
+const blocks=[];
+const station={x:250,y:1450,w:180,h:130};
+const truck={x:station.x+15,y:station.y+90,a:-Math.PI/2,v:0,steer:0};
+const player={x:station.x+85,y:station.y+90,a:0,v:0};
+const waterArea={x:950,y:75,w:1700,h:180};
+function rect(x,y,w,h,type='home',color){return {x,y,w,h,type,color:color||['#c6bba8','#b4c3c4','#d0b59c','#aaa99c','#c9c7b9','#9eb2b4'][Math.floor(rand(0,6))]}}
+function makeCity(){
+ // pond, promenade and embankment
+ for(let r=0;r<roads.length-1;r++)for(let c=0;c<roads.length-1;c++){let x=(roads[c]+roads[c+1])/2,y=(roads[r]+roads[r+1])/2;blocks.push({x,y,w:208,h:208})}
+ // Place varied buildings in lots; retain clear road corridors and courtyards
+ for(let by=0;by<5;by++)for(let bx=0;bx<5;bx++){
+  const cx=400+bx*300,cy=400+by*300;
+  if(cy<300)continue;
+  const n=2+((bx+by)%3);
+  for(let i=0;i<n;i++){let w=rand(65,105),h=rand(62,100),x=cx+rand(-90,90),y=cy+rand(-90,90);if(Math.hypot(x-station.x,y-station.y)<180)continue;buildings.push(rect(x-w/2,y-h/2,w,h,i===0&&((bx+by)%4===0)?'shop':'home'))}
+  for(let i=0;i<7;i++)trees.push({x:cx+rand(-112,112),y:cy+rand(-112,112),r:rand(7,12)})
+ }
+ // Industrial buildings at eastern edge
+ buildings.push(rect(1640,1050,150,210,'factory','#9da7a2'),rect(1780,1330,170,130,'factory','#8e9b99'),rect(1650,1510,130,160,'factory','#a8aaa0'));
+ // fire station complex
+ buildings.push(rect(station.x,station.y-25,180,120,'station','#e0ded3'));
+ // small parks and street trees
+ for(let i=0;i<95;i++){let x=rand(300,1800),y=rand(300,1800);if(roads.some(v=>Math.abs(x-v)<65||Math.abs(y-v)<65))continue;if(buildings.some(b=>x>b.x-b.w/2-12&&x<b.x+b.w/2+12&&y>b.y-b.h/2-12&&y<b.y+b.h/2+12))continue;trees.push({x,y,r:rand(6,11)})}
+ for(let i=0;i<34;i++){let x=rand(300,1800),y=rand(300,1800);if(roads.some(v=>Math.abs(x-v)<52||Math.abs(y-v)<52))continue;parked.push({x,y,a:Math.random()<.5?0:Math.PI/2,color:['#e8e7df','#394c60','#a64b3d','#697474','#252c30','#b8a98b'][i%6]})}
+ for(let i=0;i<12;i++){let horizontal=i<6, lane=i%2?1:-1, line=roads[(i%6)], pos=rand(300,1800);traffic.push({x:horizontal?pos:line+lane*19,y:horizontal?line+lane*19:pos,a:horizontal?(lane>0?0:Math.PI):(lane>0?Math.PI/2:-Math.PI/2),v:rand(35,58),horizontal,lane,color:['#e6e5dc','#354a5c','#9b443a','#737b7a','#222a2e'][i%5]})}
+ for(let i=0;i<22;i++)walkers.push({x:rand(330,1770),y:rand(330,1770),a:rand(0,6.28),speed:rand(8,15),phase:rand(0,6)})
 }
-let seed=0;
-const lots=[[-135,-135],[-45,-135],[45,-135],[135,-135],[-135,-45],[-45,-45],[45,-45],[135,-45],[-135,45],[-45,45],[45,45],[135,45],[-135,135],[-45,135],[45,135],[135,135]];
-for(const [x,z] of lots){seed++;let w=30+(seed%3)*5,d=27+(seed%2)*7,h=seed%5===0?38:14+(seed%4)*5;let kind=seed===3||seed===12?'shop':seed===8?'civic':'home';building(x,z,w,d,h,kind,seed)}
-// industrial edge with long workshops
-building(-205,110,35,55,12,'factory',3);building(-205,35,35,55,10,'factory',5);building(205,105,38,48,13,'factory',2);
-// Fire station on south-west side, with two red garage doors and apron
-const station=new THREE.Group();station.position.set(-150,0,205);scene.add(station);
-box(station,0,5,0,52,10,30,mat(0xe0ded2));box(station,0,10,0,54,.7,32,mat(0x9b493a));
-for(let x of [-13,13]){box(station,x,3,15.2,15,5,.35,mat(0x303f45));box(station,x,3,15.45,12,3.8,.12,mat(0x91b6bf),false)}
-box(station,0,11,0,18,1,7,mat(0xb84c3d));box(scene,-150,.03,232,72,.16,42,mat(0x777e78),false);
-// Parks, planted courtyards, trees, benches, street lamps
-function tree(x,z,s=1){const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35*s,.55*s,3.6*s,7),mat(0x76543b));trunk.position.y=1.8*s;trunk.castShadow=true;group.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((2.3-i*.25)*s,1),mat([0x3f7047,0x56834c,0x719458][i]));crown.position.set((i-1)*.65*s,4.0*s+i*.75*s,((i%2)-.5)*.6*s);crown.castShadow=true;crown.receiveShadow=true;group.add(crown)}}
-function lamp(x,z){box(scene,x,3,z,.18,6,.18,mat(0x424c4d),false);box(scene,x+.9,5.8,z,.18,.18,1.8,mat(0x424c4d),false);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.35,8,8),new THREE.MeshBasicMaterial({color:0xffe6a3}));bulb.position.set(x+.9,5.7,z+.65);scene.add(bulb)}
-for(let x=-215;x<=215;x+=24){tree(x,-190,.7+(x%3)*.04);tree(x,190,.85)}
-for(let z=-170;z<=170;z+=25){tree(-215,z,.7);tree(215,z,.8)}
-for(let z=-160;z<=160;z+=45)for(let x=-160;x<=160;x+=45){if(Math.abs(x)%90>20&&Math.abs(z)%90>20)tree(x,z,.55)}
-for(let z=-175;z<=175;z+=45)for(let x=-175;x<=175;x+=45)lamp(x,z);
-// Parked cars around the blocks
-const carColors=[0xeeeeea,0x283b4c,0x9d4439,0x747c7c,0x23282b,0xb5a98e];
-function parkedCar(x,z,rot=0,color=0xeeeeea){const g=new THREE.Group();g.position.set(x,.3,z);g.rotation.y=rot;scene.add(g);box(g,0,.65,0,5.2,1.15,2.35,mat(color),false);box(g,-.15,1.42,0,2.6,.8,1.9,mat(0x527080,.3),false);for(let xx of [-1.7,1.7])for(let zz of [-1.15,1.15]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,12),mat(0x171b1e));wheel.rotation.z=Math.PI/2;wheel.position.set(xx,.35,zz);g.add(wheel)}}
-for(let i=0;i<26;i++){let a=i%4, b=Math.floor(i/4),x=-175+a*115+(b%2)*10,z=-160+b*48;if(Math.abs(z%90)>12)parkedCar(x,z,(i%2)*Math.PI/2,carColors[i%carColors.length])}
-
-/* Living city: moving traffic, pedestrians, road furniture and emergency effects */
-const traffic=[];
-function makeTrafficCar(color,x,z,angle=0){const g=new THREE.Group();g.position.set(x,.25,z);g.rotation.y=angle;scene.add(g);box(g,0,.62,0,5.6,1.15,2.5,mat(color),false);box(g,-.15,1.35,0,2.8,.72,2.05,mat(0x56717b,.32),false);for(let xx of [-1.8,1.8])for(let zz of [-1.22,1.22]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,12),mat(0x171b1e));w.rotation.x=Math.PI/2;w.position.set(xx,.38,zz);g.add(w)}return g}
-for(let i=0;i<8;i++){const lane=i%2?1:-1;const z=-180+Math.floor(i/2)*90+lane*5;const car=makeTrafficCar(carColors[i%carColors.length],-210+(i%4)*18,z,lane>0?Math.PI/2:-Math.PI/2);traffic.push({mesh:car,axis:'x',speed:lane*(8+i%3*2),min:-215,max:215})}
-for(let i=0;i<6;i++){const lane=i%2?1:-1;const x=-180+Math.floor(i/2)*90+lane*5;const car=makeTrafficCar(carColors[(i+2)%carColors.length],x,-210+(i%3)*18,lane>0?0:Math.PI);traffic.push({mesh:car,axis:'z',speed:lane*(7+i%3*2),min:-215,max:215})}
-const walkers=[];
-function makeWalker(x,z,coat){const g=new THREE.Group();g.position.set(x,0,z);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.8,3,7),mat(coat));torso.position.y=1.05;torso.castShadow=true;g.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.3,9,8),mat(0xd6ae8f));head.position.y=1.9;g.add(head);scene.add(g);return g}
-for(let i=0;i<18;i++){const x=-195+(i*47)%390,z=-185+(i*73)%360;if(Math.abs(x%90)>15&&Math.abs(z%90)>15)walkers.push({mesh:makeWalker(x,z,[0x344c65,0x795044,0x596c51,0x30363c][i%4]),phase:i*.8,originX:x,originZ:z})}
-for(let i=0;i<14;i++){const x=-205+i*31;box(scene,x,.55,-188,.12,1.1,.12,mat(0x66736d),false);box(scene,x,.12,-188,.12,.15,.12,mat(0x30383a),false)}
-for(let i=0;i<7;i++){const bench=new THREE.Group();bench.position.set(-185+i*58,.15,-192);box(bench,0,.65,0,5,.25,1.2,mat(0x805b3d),false);box(bench,-1.8,.3,0,.2,.6,.2,mat(0x424b4b),false);box(bench,1.8,.3,0,.2,.6,.2,mat(0x424b4b),false);scene.add(bench)}
-let activeFire=null;
-function showFire(x,z){if(activeFire){scene.remove(activeFire);activeFire=null}const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const glow=new THREE.PointLight(0xff6a24,5,35);glow.position.y=4;g.add(glow);for(let i=0;i<7;i++){const flame=new THREE.Mesh(new THREE.ConeGeometry(.8+(i%3)*.25,3+(i%2),7),new THREE.MeshBasicMaterial({color:i%2?0xff7a19:0xffd05a,transparent:true,opacity:.88}));flame.position.set(Math.sin(i*2)*1.1,1.7+(i%3)*.35,Math.cos(i*3)*.8);g.add(flame)}const smokeMat=new THREE.MeshStandardMaterial({color:0x555b5d,transparent:true,opacity:.58});for(let i=0;i<5;i++){const smoke=new THREE.Mesh(new THREE.SphereGeometry(1.2+i*.18,8,7),smokeMat);smoke.position.set(Math.sin(i*2)*.7,4+i*1.35,0);g.add(smoke)}activeFire=g}
-function clearFire(){if(activeFire){scene.remove(activeFire);activeFire=null}}
-
-// Player and fire truck detailed low-poly models
-function makeTruck(){const g=new THREE.Group();const red=mat(0xb9322d),white=mat(0xe6e8df),black=mat(0x20282b),blue=mat(0x47798b,.3);box(g,0,1.35,0,9,2.5,4.1,red);box(g,2.25,1.8,0,4.4,3.3,4.05,white);box(g,2.4,2.15,0,2.1,1.25,4.12,blue);box(g,-.3,1.3,0,4.2,1.5,4.16,white);box(g,-.2,1.25,2.1,2.6,.45,.12,red);box(g,0,2.8,0,2.1,.2,4.25,red);for(let x of [-2.9,2.8])for(let z of [-2,2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,.42,14),black);w.rotation.x=Math.PI/2;w.position.set(x,.8,z);g.add(w)}for(let z of [-1,1])box(g,4.55,1.1,z*1.25,.18,.35,.5,mat(0xffedc4));box(g,0,2.72,0,1.6,.25,1.2,mat(0x31383c));const beaconMatR=new THREE.MeshStandardMaterial({color:0xff3333,emissive:0x000000});const beaconMatB=new THREE.MeshStandardMaterial({color:0x3388ff,emissive:0x000000});const br=new THREE.Mesh(new THREE.BoxGeometry(.8,.28,.48),beaconMatR);br.position.set(-.55,3.05,0);g.add(br);const bb=new THREE.Mesh(new THREE.BoxGeometry(.8,.28,.48),beaconMatB);bb.position.set(.55,3.05,0);g.add(bb);const flash=new THREE.PointLight(0x4488ff,0,28);flash.position.set(0,4,0);g.add(flash);g.userData.beaconR=beaconMatR;g.userData.beaconB=beaconMatB;g.userData.flash=flash;return g}
-const truck=makeTruck();truck.position.set(-150,.1,232);scene.add(truck);
-const player=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.65,1.15,4,8),mat(0xd7dcd4));body.position.y=1.25;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.48,12,10),mat(0xe4b997));head.position.y=2.35;head.castShadow=true;player.add(head);const helmet=new THREE.Mesh(new THREE.SphereGeometry(.53,12,8,0,Math.PI*2,0,Math.PI/2),mat(0xc73a32));helmet.position.y=2.55;player.add(helmet);const stripe=new THREE.Mesh(new THREE.BoxGeometry(.8,.12,.72),mat(0xf1c34c));stripe.position.set(0,1.35,.67);player.add(stripe);player.position.set(-142,0,224);scene.add(player);
-const marker=new THREE.Mesh(new THREE.TorusGeometry(3,.18,8,36),new THREE.MeshBasicMaterial({color:0xffc15c}));marker.rotation.x=Math.PI/2;marker.position.set(0,.3,0);marker.visible=false;scene.add(marker);
-let inTruck=false,siren=false,water=100,money=0,xp=0,elapsed=0,job=null,callTimer=5,toastTimer=0,toastEl=document.getElementById('toast'),running=false,joy={x:0,y:0},hoseHeld=false;
-function toast(t){toastEl.textContent=t;toastEl.style.display='block';toastTimer=2.8}
-toastEl.addEventListener('pointerdown',()=>{toastTimer=0;toastEl.style.display='none'});
-function distXZ(a,b){return Math.hypot(a.position.x-b.position.x,a.position.z-b.position.z)}
-function active(){return inTruck?truck:player}
-function updateCamera(){const o=active();const target=new THREE.Vector3(o.position.x,0,o.position.z);const desired=new THREE.Vector3(o.position.x+43,52,o.position.z+48);camera.position.lerp(desired,.09);camera.lookAt(target)}
-function spawnCall(){const calls=[{name:'Возгорание автомобиля',x:-60,z:-65,pay:30000,xp:18,fire:true},{name:'Пожар в жилом доме',x:135,z:45,pay:45000,xp:25,fire:true},{name:'Помощь пострадавшему у набережной',x:65,z:-235,pay:22000,xp:15,fire:false}];let c=calls[Math.floor(Math.random()*calls.length)];job={...c,progress:0};if(c.fire)showFire(c.x,c.z);else clearFire();marker.position.set(c.x,.35,c.z);marker.visible=true;document.getElementById('missionText').textContent='🚨 '+c.name+'. Следуйте к отметке. Награда: '+c.pay.toLocaleString('ru-RU')+' ₽';toast('ВХОДЯЩИЙ ВЫЗОВ · '+c.name)}
-function updateUI(){document.getElementById('money').textContent=money.toLocaleString('ru-RU')+' ₽';document.getElementById('xp').textContent=xp;document.getElementById('water').textContent=Math.floor(water)+'%';document.getElementById('clock').textContent=new Date(elapsed*1000).toISOString().slice(14,19)}
-function interact(){const o=active();if(inTruck&&water<100&&Math.hypot(truck.position.x+150,truck.position.z-232)<28){water=100;toast('Бак пополнен на территории пожарной части · 100%');updateUI();return}if(!inTruck&&distXZ(player,truck)<16){inTruck=true;player.visible=false;toast('Вы сели в Газель МЧС. Вперёд на вызов!');return}if(inTruck){inTruck=false;player.position.set(truck.position.x+7,0,truck.position.z+3);player.visible=true;toast('Вы вышли из машины.');return}if(!inTruck&&distXZ(player,truck)<18&&water<100){water=100;toast('Бак заполнен · 100%');updateUI();return}if(job&&distXZ(player,marker)<15&&!job.fire){money+=job.pay;xp+=job.xp;job=null;marker.visible=false;document.getElementById('missionText').textContent='Вызов выполнен. Ожидайте следующего задания.';toast('СПАСЕНИЕ ВЫПОЛНЕНО');updateUI();return}toast('Подойдите к машине или к месту вызова.')}
-function update(dt){elapsed+=dt;for(const t of traffic){t.mesh.position[t.axis]+=t.speed*dt;if(t.mesh.position[t.axis]>t.max)t.mesh.position[t.axis]=t.min;if(t.mesh.position[t.axis]<t.min)t.mesh.position[t.axis]=t.max}for(const p of walkers){p.phase+=dt;p.mesh.position.x=p.originX+Math.sin(p.phase*.45)*3;p.mesh.position.z=p.originZ+Math.cos(p.phase*.45)*2;p.mesh.rotation.y=Math.atan2(Math.cos(p.phase*.45),-Math.sin(p.phase*.45))}const flashOn=Math.floor(elapsed*6)%2===0;truck.userData.beaconR.emissive.set(siren&&flashOn?0xff1717:0x000000);truck.userData.beaconB.emissive.set(siren&&!flashOn?0x153cff:0x000000);truck.userData.flash.intensity=siren?(flashOn?2.8:0.2):0;const o=active();let dx=joy.x, dz=joy.y;const speed=inTruck?28:13;const len=Math.hypot(dx,dz);if(len>.08){dx/=Math.max(1,len);dz/=Math.max(1,len);o.position.x+=dx*speed*dt;o.position.z+=dz*speed*dt;o.rotation.y=Math.atan2(dx,dz);o.position.x=THREE.MathUtils.clamp(o.position.x,-225,225);o.position.z=THREE.MathUtils.clamp(o.position.z,-255,220)}
- if(inTruck){player.position.copy(truck.position)}if(job&&job.fire&&hoseHeld&&distXZ(o,marker)<24&&water>0){water=Math.max(0,water-dt*9);job.progress+=dt*1.2;if(job.progress>=7){money+=job.pay;xp+=job.xp;job=null;marker.visible=false;clearFire();hoseHeld=false;toast('ПОЖАР ЛИКВИДИРОВАН');document.getElementById('missionText').textContent='Пожар ликвидирован. Диспетчер готовит новый вызов.'}}
- if(!job){callTimer-=dt;if(callTimer<=0){callTimer=22+Math.random()*12;spawnCall()}}if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toastEl.style.display='none'}updateUI();updateCamera();marker.rotation.z+=dt*.8;marker.scale.setScalar(1+Math.sin(elapsed*4)*.1)}
-let last=performance.now();function frame(now){requestAnimationFrame(frame);const dt=Math.min(.04,(now-last)/1000);last=now;if(running)update(dt);else updateCamera();renderer.render(scene,camera)}requestAnimationFrame(frame);
-function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))}addEventListener('resize',resize);
-const joyEl=document.getElementById('joy'),stick=document.getElementById('stick');let touchId=null;
-function joyAt(x,y){const r=joyEl.getBoundingClientRect();let dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),max=43,l=Math.hypot(dx,dy);if(l>max){dx=dx/l*max;dy=dy/l*max}joy.x=dx/max;joy.y=dy/max;stick.style.transform='translate3d('+dx+'px,'+dy+'px,0)'}
+makeCity();
+function showToast(t){toastEl.textContent=t;toastEl.style.display='block';toastT=2.6}
+function circleRect(x,y,r,b){let px=clamp(x,b.x-b.w/2,b.x+b.w/2),py=clamp(y,b.y-b.h/2,b.y+b.h/2);return (x-px)**2+(y-py)**2<r*r}
+function blocked(x,y,r,ignoreStation=false){if(x<35||y<35||x>WORLD-35||y>WORLD-35)return true;if(y<180&&x>100&&x<WORLD-100)return true;for(const b of buildings){if(ignoreStation&&b.type==='station')continue;if(circleRect(x,y,r,b))return true}for(const t of trees){if(Math.hypot(x-t.x,y-t.y)<r+t.r*.7)return true}return false}
+function moveCircle(obj,dx,dy,r){let nx=obj.x+dx;if(!blocked(nx,obj.y,r))obj.x=nx;let ny=obj.y+dy;if(!blocked(obj.x,ny,r))obj.y=ny}
+function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
+function drawRoads(){
+ ctx.fillStyle='#64835a';ctx.fillRect(0,0,WORLD,WORLD);
+ // waterfront grass and water
+ ctx.fillStyle='#4b7655';ctx.fillRect(0,0,WORLD,260);ctx.fillStyle='#367f9a';ctx.fillRect(80,25,WORLD-160,155);
+ for(let i=0;i<90;i++){ctx.strokeStyle='rgba(190,230,225,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(100+i*19,rand(45,150));ctx.lineTo(115+i*19,rand(45,150));ctx.stroke()}
+ ctx.fillStyle='#c1bba8';ctx.fillRect(70,185,WORLD-140,24);ctx.fillStyle='#687c72';ctx.fillRect(70,208,WORLD-140,5);
+ for(let x=85;x<WORLD-85;x+=22){ctx.fillStyle='#75857c';ctx.fillRect(x,204,3,14)}
+ // city roads and sidewalks
+ for(const p of roads){ctx.fillStyle='#b9b6a8';ctx.fillRect(p-roadW/2-8,0,roadW+16,WORLD);ctx.fillRect(0,p-roadW/2-8,WORLD,roadW+16);ctx.fillStyle='#353c40';ctx.fillRect(p-roadW/2,0,roadW,WORLD);ctx.fillRect(0,p-roadW/2,WORLD,roadW);
+  ctx.strokeStyle='#e6dfc1';ctx.lineWidth=3;ctx.setLineDash([22,22]);ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,WORLD);ctx.moveTo(0,p);ctx.lineTo(WORLD,p);ctx.stroke();ctx.setLineDash([]);
+  // crosswalk bars at intersections
+  for(const q of roads){for(let k=-3;k<=3;k++){ctx.fillStyle='#e9e7dd';ctx.fillRect(p+k*10,q-roadW/2+5,6,18);ctx.fillRect(p-roadW/2+5,q+k*10,18,6)}}
+ }
+}
+function drawBuilding(b){ctx.save();ctx.translate(b.x,b.y);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(-b.w/2+7,-b.h/2+9,b.w,b.h);ctx.fillStyle=b.color;ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h);ctx.fillStyle=b.type==='factory'?'#6e7976':'#8c8e88';ctx.fillRect(-b.w/2,-b.h/2,b.w,8);ctx.strokeStyle='rgba(35,48,47,.45)';ctx.lineWidth=2;ctx.strokeRect(-b.w/2,-b.h/2,b.w,b.h);
+ if(b.type==='station'){ctx.fillStyle='#a83e34';ctx.fillRect(-b.w/2+10,-b.h/2+12,b.w-20,12);for(let x of [-48,48]){ctx.fillStyle='#34464b';ctx.fillRect(x-31,5,62,64);ctx.fillStyle='#91b6bd';ctx.fillRect(x-25,10,50,53)}ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText('ПОЖАРНАЯ ЧАСТЬ',-60,-b.h/2+43)}
+ else{let cols=Math.max(2,Math.floor(b.w/24)),rows=Math.max(2,Math.floor(b.h/24));for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){ctx.fillStyle=b.type==='factory'?'#617d85':'#638b98';ctx.fillRect(-b.w/2+10+i*(b.w-20)/cols,-b.h/2+19+j*(b.h-27)/rows,9,10)}ctx.fillStyle='#3c4849';ctx.fillRect(-9,b.h/2-22,18,22);if(b.type==='shop'){ctx.fillStyle='#b14f3d';ctx.fillRect(-b.w/2+7,b.h/2-8,b.w-14,6)}}
+ ctx.restore()}
+function drawTree(t){ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(t.x+3,t.y+5,t.r*1.1,t.r*.75,0,0,7);ctx.fill();ctx.fillStyle='#6b5139';ctx.fillRect(t.x-2,t.y-2,4,10);ctx.fillStyle='#326544';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,7);ctx.fill();ctx.fillStyle='#56804d';ctx.beginPath();ctx.arc(t.x-3,t.y-3,t.r*.63,0,7);ctx.fill()}
+function drawCar(x,y,a,color,emergency=false){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-17,-9,39,23);ctx.fillStyle=color;roundRect(-20,-12,40,24,5,color,'#161d20');ctx.fillStyle='#5e7d89';roundRect(-8,-9,17,18,3,'#5e7d89');ctx.fillStyle='#20272a';ctx.fillRect(-16,-15,8,4);ctx.fillRect(8,-15,8,4);ctx.fillRect(-16,11,8,4);ctx.fillRect(8,11,8,4);ctx.fillStyle='#fff0c4';ctx.fillRect(17,-8,3,5);ctx.fillRect(17,4,3,5);if(emergency){ctx.fillStyle=siren&&Math.floor(time*7)%2?'#f33':'#39a9ff';ctx.fillRect(-5,-14,10,4);ctx.fillStyle='#fff';ctx.font='bold 7px sans-serif';ctx.fillText('МЧС',-9,3)}ctx.restore()}
+function drawPerson(p,isVictim=false){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(p.x+2,p.y+5,7,4,0,0,7);ctx.fill();ctx.fillStyle=isVictim?'#f0a13c':'#d7d9d2';ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill();ctx.fillStyle='#d7aa8a';ctx.beginPath();ctx.arc(p.x,p.y-7,4,0,7);ctx.fill()}
+function drawFire(f){for(let i=0;i<5;i++){let flick=Math.sin(time*8+i*2)*4;ctx.fillStyle=i%2?'#ff8b21':'#ffd052';ctx.beginPath();ctx.moveTo(f.x-10+i*4,f.y+13);ctx.quadraticCurveTo(f.x-17+i*3,f.y-8+flick,f.x-5+i*4,f.y-24-Math.abs(flick));ctx.quadraticCurveTo(f.x+4+i*3,f.y-5,f.x+10+i*2,f.y+13);ctx.fill()}ctx.fillStyle='rgba(65,67,65,.4)';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(f.x+Math.sin(time+i)*8,f.y-30-i*12,8+i*2,0,7);ctx.fill()}}
+function drawWorld(){drawRoads();for(const t of trees)drawTree(t);for(const b of buildings)drawBuilding(b);
+ // road markings, parked cars, street lamps
+ for(let p of roads)for(let q=80;q<WORLD;q+=145){ctx.fillStyle='#e2d9b8';ctx.fillRect(p+roadW/2-5,q,4,12);ctx.fillRect(q,p-roadW/2+1,12,4)}
+ for(const c of parked)drawCar(c.x,c.y,c.a,c.color);
+ for(const t of traffic)drawCar(t.x,t.y,t.a,t.color);
+ for(const w of walkers)drawPerson(w);
+ for(const f of fires)drawFire(f);
+ if(job){ctx.strokeStyle='#ffd05d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(job.x,job.y,24+Math.sin(time*4)*4,0,7);ctx.stroke();ctx.fillStyle='#ffd05d';ctx.font='bold 16px sans-serif';ctx.fillText(job.fire?'🔥':'✚',job.x-8,job.y-30);if(!job.fire)drawPerson({x:job.x,y:job.y},true)}
+ drawCar(truck.x,truck.y,truck.a,'#bd332e',true);
+ if(!inTruck){drawPerson(player);ctx.fillStyle='#f4ce55';ctx.beginPath();ctx.arc(player.x,player.y-15,4,0,7);ctx.fill()}
+}
+function render(){ctx.clearRect(0,0,W,H);const scale=Math.min(W/750,H/650)*cam.zoom;ctx.save();ctx.translate(W/2-cam.x*scale,H/2-cam.y*scale);ctx.scale(scale,scale);drawWorld();ctx.restore();}
+// Collision-aware vehicle dynamics
+function updateTruck(dt){let throttle=-joy.y,steer=joy.x;truck.v+=throttle*95*dt;truck.v*=Math.pow(throttle===0?.91:.985,dt*60);truck.v=clamp(truck.v,-55,125);let grip=clamp(Math.abs(truck.v)/38,.18,1);truck.a+=steer*2.15*grip*dt*(truck.v<0?-1:1);let nx=truck.x+Math.sin(truck.a)*truck.v*dt,ny=truck.y-Math.cos(truck.a)*truck.v*dt;
+ // swept substeps prevent tunnelling through buildings
+ let steps=Math.max(1,Math.ceil(Math.abs(truck.v*dt)/5));let ox=truck.x,oy=truck.y,hit=false;for(let i=1;i<=steps;i++){let x=ox+(nx-ox)*i/steps,y=oy+(ny-oy)*i/steps;if(blocked(x,y,17,true)){hit=true;break}truck.x=x;truck.y=y}
+ if(hit){truck.v*=-.22;showToast('СТОЛКНОВЕНИЕ · СБРОСЬТЕ СКОРОСТЬ')}
+ for(const c of traffic){if(Math.hypot(truck.x-c.x,truck.y-c.y)<30){truck.v*=.65;}}
+ if(!joy.x&&!joy.y)truck.v*=Math.pow(.86,dt*60);
+}
+function update(dt){time+=dt;
+ for(const t of traffic){t.x+=(t.horizontal?1:0)*t.v*dt*t.lane;t.y+=(t.horizontal?0:1)*t.v*dt*t.lane;if(t.horizontal&&t.x>WORLD-120)t.x=120;if(t.horizontal&&t.x<120)t.x=WORLD-120;if(!t.horizontal&&t.y>WORLD-120)t.y=120;if(!t.horizontal&&t.y<120)t.y=WORLD-120}
+ for(const p of walkers){p.phase+=dt;p.x+=Math.cos(p.phase)*p.speed*dt*.25;p.y+=Math.sin(p.phase)*p.speed*dt*.25}
+ if(inTruck)updateTruck(dt);else{let dx=joy.x,dz=joy.y,l=Math.hypot(dx,dz);if(l>1){dx/=l;dz/=l}let speed=105;moveCircle(player,dx*speed*dt,dz*speed*dt,9);if(l>.1)player.a=Math.atan2(dx,-dz)}
+ if(job&&job.fire&&hoseHeld&&inTruck&&Math.hypot(truck.x-job.x,truck.y-job.y)<85&&water>0){water=Math.max(0,water-dt*7);job.progress+=dt;if(job.progress>=10){finishJob('ПОЖАР ЛИКВИДИРОВАН')}}
+ if(job&&!job.fire&&!inTruck&&Math.hypot(player.x-job.x,player.y-job.y)<24){finishJob('ПОМОЩЬ ОКАЗАНА')}
+ if(!job){callIn-=dt;if(callIn<=0)spawnCall()}
+ if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.style.display='none'}
+ let target=inTruck?truck:player;cam.x+=(target.x-cam.x)*Math.min(1,dt*4);cam.y+=(target.y-cam.y)*Math.min(1,dt*4);
+ let zoomTarget=Math.min(W/760,H/650);cam.zoom+=(zoomTarget-cam.zoom)*Math.min(1,dt*3);
+ document.getElementById('money').textContent=money.toLocaleString('ru-RU')+' ₽';document.getElementById('xp').textContent=xp;document.getElementById('water').textContent=Math.floor(water)+'%';document.getElementById('clock').textContent=new Date(time*1000).toISOString().slice(14,19);
+}
+function finishJob(msg){money+=job.pay;xp+=job.xp;job=null;fires.length=0;callIn=15;document.getElementById('missionText').textContent='Вызов выполнен. Диспетчер готовит следующий.';showToast(msg)}
+function spawnCall(){const options=[{name:'Возгорание автомобиля на улице',x:roads[2]+65,y:roads[2]+15,pay:30000,xp:18,fire:true},{name:'Пожар в жилом квартале',x:roads[3]+72,y:roads[3]-65,pay:45000,xp:25,fire:true},{name:'Помощь пострадавшему у набережной',x:rand(650,1200),y:235,pay:22000,xp:15,fire:false}];let c=options[Math.floor(Math.random()*options.length)];job={...c,progress:0};if(c.fire)fires.push({x:c.x,y:c.y});document.getElementById('missionText').textContent='🚨 '+c.name+'. Награда '+c.pay.toLocaleString('ru-RU')+' ₽';showToast('ВХОДЯЩИЙ ВЫЗОВ · '+c.name)}
+function action(){if(!inTruck&&Math.hypot(player.x-truck.x,player.y-truck.y)<55){inTruck=true;showToast('Вы за рулём пожарной машины');return}if(inTruck){if(Math.abs(truck.v)>8){showToast('Сначала полностью остановитесь');return}inTruck=false;player.x=truck.x+35;player.y=truck.y+25;showToast('Вы вышли из машины');return}if(water<100&&Math.hypot(player.x-station.x,player.y-station.y)<155){water=100;showToast('Запас воды пополнен · 100%');return}showToast('Подойдите к машине или к месту вызова')}
+function toggleSiren(){siren=!siren;document.getElementById('siren').innerHTML=siren?'<span>🔊</span>СИРЕНА ВКЛ':'<span>🚨</span>СИРЕНА';showToast(siren?'Сирена включена':'Сирена выключена')}
+let touchId=null;const joyEl=document.getElementById('joy'),stick=document.getElementById('stick');
+function setJoy(x,y){const r=joyEl.getBoundingClientRect();let dx=x-r.left-r.width/2,dy=y-r.top-r.height/2,m=42,l=Math.hypot(dx,dy);if(l>m){dx=dx/l*m;dy=dy/l*m}joy.x=dx/m;joy.y=dy/m;stick.style.transform='translate3d('+dx+'px,'+dy+'px,0)'}
 function resetJoy(){touchId=null;joy.x=joy.y=0;stick.style.transform='translate3d(0,0,0)'}
-joyEl.addEventListener('pointerdown',e=>{e.preventDefault();touchId=e.pointerId;joyAt(e.clientX,e.clientY);joyEl.setPointerCapture(e.pointerId)});
-joyEl.addEventListener('pointermove',e=>{if(e.pointerId===touchId)joyAt(e.clientX,e.clientY)});
-joyEl.addEventListener('pointerup',e=>{if(e.pointerId===touchId)resetJoy()});joyEl.addEventListener('pointercancel',resetJoy);
-document.getElementById('vehicle').onclick=interact;document.getElementById('interact').onclick=interact;
-document.getElementById('siren').onclick=()=>{siren=!siren;document.getElementById('siren').innerHTML=siren?'<span>🔊</span>СИРЕНА ВКЛ':'<span>🚨</span>СИРЕНА';toast(siren?'Сирена включена':'Сирена выключена')};
+joyEl.addEventListener('pointerdown',e=>{e.preventDefault();touchId=e.pointerId;joyEl.setPointerCapture(e.pointerId);setJoy(e.clientX,e.clientY)});joyEl.addEventListener('pointermove',e=>{if(e.pointerId===touchId)setJoy(e.clientX,e.clientY)});joyEl.addEventListener('pointerup',e=>{if(e.pointerId===touchId)resetJoy()});joyEl.addEventListener('pointercancel',resetJoy);
+document.getElementById('vehicle').onclick=action;document.getElementById('interact').onclick=action;document.getElementById('siren').onclick=toggleSiren;
 const hose=document.getElementById('hose');hose.addEventListener('pointerdown',e=>{e.preventDefault();hoseHeld=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>hose.addEventListener(ev,()=>hoseHeld=false));
-document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';running=true;toast('Смена началась. Добро пожаловать в Ижевск!')};
-addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E')interact();if(e.key==='ArrowUp'||e.key==='w')joy.y=-1;if(e.key==='ArrowDown'||e.key==='s')joy.y=1;if(e.key==='ArrowLeft'||e.key==='a')joy.x=-1;if(e.key==='ArrowRight'||e.key==='d')joy.x=1;if(e.key===' ')hoseHeld=true});
-addEventListener('keyup',e=>{if(['ArrowUp','w','ArrowDown','s'].includes(e.key))joy.y=0;if(['ArrowLeft','a','ArrowRight','d'].includes(e.key))joy.x=0;if(e.key===' ')hoseHeld=false});
-updateCamera();
-</script>
-</body></html>
+document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';running=true;showToast('Смена началась · Ижевск на связи')};
+addEventListener('keydown',e=>{if(['ArrowUp','w','W'].includes(e.key))joy.y=-1;if(['ArrowDown','s','S'].includes(e.key))joy.y=1;if(['ArrowLeft','a','A'].includes(e.key))joy.x=-1;if(['ArrowRight','d','D'].includes(e.key))joy.x=1;if(e.key==='e'||e.key==='E')action();if(e.key===' ')hoseHeld=true});
+addEventListener('keyup',e=>{if(['ArrowUp','w','W','ArrowDown','s','S'].includes(e.key))joy.y=0;if(['ArrowLeft','a','A','ArrowRight','d','D'].includes(e.key))joy.x=0;if(e.key===' ')hoseHeld=false});
+let last=performance.now();function loop(now){let dt=Math.min(.04,(now-last)/1000);last=now;if(running)update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+})();
+</script></body></html>
