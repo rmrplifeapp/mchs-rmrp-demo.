@@ -20,7 +20,7 @@ const WORLD=1900, roads=[250,550,850,1150,1450,1750], roadW=92, rand=(a,b)=>a+Ma
 let cam={x:850,y:850,zoom:Math.min(W/470,H/740)},running=false,time=0,money=0,xp=0,water=100,siren=false,job=null,callIn=5,toastT=0,toastEl=document.getElementById('toast'),joy={x:0,y:0},hoseHeld=false,inTruck=false;
 const buildings=[],trees=[],parked=[],traffic=[],walkers=[],fires=[];
 const blocks=[];
-const station={x:250,y:1450,w:180,h:130};
+const station={x:950,y:1100,w:180,h:130};
 const truck={x:station.x+15,y:station.y+90,a:-Math.PI/2,v:0,steer:0};
 const player={x:station.x+85,y:station.y+90,a:0,v:0};
 const waterArea={x:950,y:75,w:1700,h:180};
