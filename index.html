@@ -49,7 +49,7 @@ function makeCity(){
 makeCity();
 function showToast(t){toastEl.textContent=t;toastEl.style.display='block';toastT=2.6}
 function circleRect(x,y,r,b){let px=clamp(x,b.x-b.w/2,b.x+b.w/2),py=clamp(y,b.y-b.h/2,b.y+b.h/2);return (x-px)**2+(y-py)**2<r*r}
-function blocked(x,y,r,ignoreStation=false){return x<35||y<35||x>WORLD-35||y>WORLD-35}for(const t of trees){if(Math.hypot(x-t.x,y-t.y)<r+t.r*.7)return true}return false}
+function blocked(x,y,r,ignoreStation=false){return x<35||y<35||x>WORLD-35||y>WORLD-35}
 function moveCircle(obj,dx,dy,r){let nx=obj.x+dx;if(!blocked(nx,obj.y,r))obj.x=nx;let ny=obj.y+dy;if(!blocked(obj.x,ny,r))obj.y=ny}
 function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
 function drawRoads(){
