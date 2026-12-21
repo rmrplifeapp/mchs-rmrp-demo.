@@ -17,7 +17,7 @@ const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:f
 let W=innerWidth,H=innerHeight,DPR=1;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
 const WORLD=1900, roads=[250,550,850,1150,1450,1750], roadW=92, rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-let cam={x:850,y:850,zoom:1},running=false,time=0,money=0,xp=0,water=100,siren=false,job=null,callIn=5,toastT=0,toastEl=document.getElementById('toast'),joy={x:0,y:0},hoseHeld=false,inTruck=false;
+let cam={x:850,y:850,zoom:Math.min(W/470,H/740)},running=false,time=0,money=0,xp=0,water=100,siren=false,job=null,callIn=5,toastT=0,toastEl=document.getElementById('toast'),joy={x:0,y:0},hoseHeld=false,inTruck=false;
 const buildings=[],trees=[],parked=[],traffic=[],walkers=[],fires=[];
 const blocks=[];
 const station={x:250,y:1450,w:180,h:130};
@@ -56,7 +56,7 @@ function drawRoads(){
  ctx.fillStyle='#64835a';ctx.fillRect(0,0,WORLD,WORLD);
  // waterfront grass and water
  ctx.fillStyle='#4b7655';ctx.fillRect(0,0,WORLD,260);ctx.fillStyle='#367f9a';ctx.fillRect(80,25,WORLD-160,155);
- for(let i=0;i<90;i++){ctx.strokeStyle='rgba(190,230,225,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(100+i*19,rand(45,150));ctx.lineTo(115+i*19,rand(45,150));ctx.stroke()}
+ for(let i=0;i<90;i++){let yy=45+(Math.sin(i*2.17)+1)*52;ctx.strokeStyle='rgba(190,230,225,.22)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(100+i*19,yy);ctx.lineTo(115+i*19,yy+Math.sin(i)*2);ctx.stroke()}
  ctx.fillStyle='#c1bba8';ctx.fillRect(70,185,WORLD-140,24);ctx.fillStyle='#687c72';ctx.fillRect(70,208,WORLD-140,5);
  for(let x=85;x<WORLD-85;x+=22){ctx.fillStyle='#75857c';ctx.fillRect(x,204,3,14)}
  // city roads and sidewalks
@@ -102,8 +102,9 @@ function update(dt){time+=dt;
  if(job&&!job.fire&&!inTruck&&Math.hypot(player.x-job.x,player.y-job.y)<24){finishJob('ПОМОЩЬ ОКАЗАНА')}
  if(!job){callIn-=dt;if(callIn<=0)spawnCall()}
  if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.style.display='none'}
- let target=inTruck?truck:player;cam.x+=(target.x-cam.x)*Math.min(1,dt*4);cam.y+=(target.y-cam.y)*Math.min(1,dt*4);
- let zoomTarget=Math.min(W/760,H/650);cam.zoom+=(zoomTarget-cam.zoom)*Math.min(1,dt*3);
+ let target=inTruck?truck:player;cam.x+=(target.x-cam.x)*Math.min(1,dt*5);cam.y+=(target.y-cam.y)*Math.min(1,dt*5);
+ // Portrait-first framing: keep the active area large enough to read on phones.
+ let zoomTarget=Math.min(W/470,H/740);cam.zoom+=(zoomTarget-cam.zoom)*Math.min(1,dt*5);
  document.getElementById('money').textContent=money.toLocaleString('ru-RU')+' ₽';document.getElementById('xp').textContent=xp;document.getElementById('water').textContent=Math.floor(water)+'%';document.getElementById('clock').textContent=new Date(time*1000).toISOString().slice(14,19);
 }
 function finishJob(msg){money+=job.pay;xp+=job.xp;job=null;fires.length=0;callIn=15;document.getElementById('missionText').textContent='Вызов выполнен. Диспетчер готовит следующий.';showToast(msg)}
