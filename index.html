@@ -49,7 +49,7 @@ function makeCity(){
 makeCity();
 function showToast(t){toastEl.textContent=t;toastEl.style.display='block';toastT=2.6}
 function circleRect(x,y,r,b){let px=clamp(x,b.x-b.w/2,b.x+b.w/2),py=clamp(y,b.y-b.h/2,b.y+b.h/2);return (x-px)**2+(y-py)**2<r*r}
-function blocked(x,y,r,ignoreStation=false){return x<35||y<35||x>WORLD-35||y>WORLD-35}
+function blocked(x,y,r,ignoreStation=false){if(x<35||y<35||x>WORLD-35||y>WORLD-35)return true;for(const b of buildings){if(ignoreStation&&b.type==='station')continue;if(circleRect(x,y,r,b))return true}for(const t of trees){if(Math.hypot(x-t.x,y-t.y)<r+t.r*.62)return true}return false}
 function moveCircle(obj,dx,dy,r){let nx=obj.x+dx;if(!blocked(nx,obj.y,r))obj.x=nx;let ny=obj.y+dy;if(!blocked(obj.x,ny,r))obj.y=ny}
 function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
 function drawRoads(){
@@ -60,8 +60,8 @@ function drawRoads(){
  ctx.fillStyle='#c1bba8';ctx.fillRect(70,185,WORLD-140,24);ctx.fillStyle='#687c72';ctx.fillRect(70,208,WORLD-140,5);
  for(let x=85;x<WORLD-85;x+=22){ctx.fillStyle='#75857c';ctx.fillRect(x,204,3,14)}
  // city roads and sidewalks
- for(const p of roads){ctx.fillStyle='#b9b6a8';ctx.fillRect(p-roadW/2-8,0,roadW+16,WORLD);ctx.fillRect(0,p-roadW/2-8,WORLD,roadW+16);ctx.fillStyle='#353c40';ctx.fillRect(p-roadW/2,0,roadW,WORLD);ctx.fillRect(0,p-roadW/2,WORLD,roadW);
-  ctx.strokeStyle='#e6dfc1';ctx.lineWidth=3;ctx.setLineDash([22,22]);ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,WORLD);ctx.moveTo(0,p);ctx.lineTo(WORLD,p);ctx.stroke();ctx.setLineDash([]);
+ for(const p of roads){ctx.fillStyle='#b9b6a8';ctx.fillRect(p-roadW/2-8,0,roadW+16,WORLD);ctx.fillRect(0,p-roadW/2-8,WORLD,roadW+16);ctx.fillStyle='#343b40';ctx.fillRect(p-roadW/2,0,roadW,WORLD);ctx.fillRect(0,p-roadW/2,WORLD,roadW);ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(p-roadW/2+5,0,2,WORLD);ctx.fillRect(p+roadW/2-7,0,2,WORLD);ctx.fillRect(0,p-roadW/2+5,WORLD,2);ctx.fillRect(0,p+roadW/2-7,WORLD,2);
+  ctx.strokeStyle='#d5c9a7';ctx.lineWidth=2;ctx.setLineDash([17,24]);ctx.beginPath();ctx.moveTo(p-19,0);ctx.lineTo(p-19,WORLD);ctx.moveTo(p+19,0);ctx.lineTo(p+19,WORLD);ctx.moveTo(0,p-19);ctx.lineTo(WORLD,p-19);ctx.moveTo(0,p+19);ctx.lineTo(WORLD,p+19);ctx.stroke();ctx.setLineDash([]);
   // crosswalk bars at intersections
   for(const q of roads){for(let k=-3;k<=3;k++){ctx.fillStyle='#e9e7dd';ctx.fillRect(p+k*10,q-roadW/2+5,6,18);ctx.fillRect(p-roadW/2+5,q+k*10,18,6)}}
  }
@@ -71,42 +71,14 @@ function drawBuilding(b){ctx.save();ctx.translate(b.x,b.y);ctx.fillStyle='rgba(0
  else{let cols=Math.max(2,Math.floor(b.w/24)),rows=Math.max(2,Math.floor(b.h/24));for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){ctx.fillStyle=b.type==='factory'?'#617d85':'#638b98';ctx.fillRect(-b.w/2+10+i*(b.w-20)/cols,-b.h/2+19+j*(b.h-27)/rows,9,10)}ctx.fillStyle='#3c4849';ctx.fillRect(-9,b.h/2-22,18,22);if(b.type==='shop'){ctx.fillStyle='#b14f3d';ctx.fillRect(-b.w/2+7,b.h/2-8,b.w-14,6)}}
  ctx.restore()}
 function drawTree(t){ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(t.x+3,t.y+5,t.r*1.1,t.r*.75,0,0,7);ctx.fill();ctx.fillStyle='#6b5139';ctx.fillRect(t.x-2,t.y-2,4,10);ctx.fillStyle='#326544';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,7);ctx.fill();ctx.fillStyle='#56804d';ctx.beginPath();ctx.arc(t.x-3,t.y-3,t.r*.63,0,7);ctx.fill()}
-function drawCar(x,y,a,color,emergency=false){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-17,-9,39,23);ctx.fillStyle=color;roundRect(-20,-12,40,24,5,color,'#161d20');ctx.fillStyle='#5e7d89';roundRect(-8,-9,17,18,3,'#5e7d89');ctx.fillStyle='#20272a';ctx.fillRect(-16,-15,8,4);ctx.fillRect(8,-15,8,4);ctx.fillRect(-16,11,8,4);ctx.fillRect(8,11,8,4);ctx.fillStyle='#fff0c4';ctx.fillRect(17,-8,3,5);ctx.fillRect(17,4,3,5);if(emergency){ctx.fillStyle=siren&&Math.floor(time*7)%2?'#f33':'#39a9ff';ctx.fillRect(-5,-14,10,4);ctx.fillStyle='#fff';ctx.font='bold 7px sans-serif';ctx.fillText('МЧС',-9,3)}ctx.restore()}
+function drawCar(x,y,a,color,emergency=false){ctx.save();ctx.translate(x,y);ctx.rotate(a);const L=emergency?31:22,B=emergency?14:11;ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-L/2+2,-B/2+3,L,B);ctx.fillStyle=color;roundRect(-L/2,-B/2,L,B,3,color,'#161d20');ctx.fillStyle='#52717d';roundRect(-L*.16,-B*.39,L*.34,B*.78,2,'#52717d');ctx.fillStyle='#20272a';for(const xx of [-L*.31,L*.31]){ctx.fillRect(xx-2,-B/2-2,4,2);ctx.fillRect(xx-2,B/2,4,2)}ctx.fillStyle='#fff0c4';ctx.fillRect(L/2-2,-B*.28,2,3);ctx.fillRect(L/2-2,B*.08,2,3);if(emergency){ctx.fillStyle=siren&&Math.floor(time*7)%2?'#f33':'#39a9ff';ctx.fillRect(-4,-B/2-3,8,2)}ctx.restore()}
 function drawPerson(p,isVictim=false){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(p.x+2,p.y+5,7,4,0,0,7);ctx.fill();ctx.fillStyle=isVictim?'#f0a13c':'#d7d9d2';ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill();ctx.fillStyle='#d7aa8a';ctx.beginPath();ctx.arc(p.x,p.y-7,4,0,7);ctx.fill()}
 function drawFire(f){for(let i=0;i<5;i++){let flick=Math.sin(time*8+i*2)*4;ctx.fillStyle=i%2?'#ff8b21':'#ffd052';ctx.beginPath();ctx.moveTo(f.x-10+i*4,f.y+13);ctx.quadraticCurveTo(f.x-17+i*3,f.y-8+flick,f.x-5+i*4,f.y-24-Math.abs(flick));ctx.quadraticCurveTo(f.x+4+i*3,f.y-5,f.x+10+i*2,f.y+13);ctx.fill()}ctx.fillStyle='rgba(65,67,65,.4)';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(f.x+Math.sin(time+i)*8,f.y-30-i*12,8+i*2,0,7);ctx.fill()}}
 
-const MAP_LAT=56.8527, MAP_LON=53.2045, TILE_Z=17, TILE_SIZE=256, METRES_PER_UNIT=2;
-const tileCache=new Map();
-const latRad=MAP_LAT*Math.PI/180;
-const worldPixel=(lon,lat,z)=>{const n=2**z;return {x:(lon+180)/360*n*TILE_SIZE,y:(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n*TILE_SIZE}};
-const mapCenterPx=worldPixel(MAP_LON,MAP_LAT,TILE_Z);
-const mapUnitsPerTilePixel=(156543.03392*Math.cos(latRad)/(2**TILE_Z))/METRES_PER_UNIT;
-function getTile(x,y){const key=TILE_Z+'/'+x+'/'+y;if(tileCache.has(key))return tileCache.get(key);const img=new Image();img.decoding='async';img.src='https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+TILE_Z+'/'+y+'/'+x;const item={img,ready:false};img.onload=()=>item.ready=true;tileCache.set(key,item);return item}
-function drawSatellite(){
- const scale=Math.min(W/560,H/760),viewW=W/scale,viewH=H/scale;
- const left=cam.x-viewW/2,right=cam.x+viewW/2,top=cam.y-viewH/2,bottom=cam.y+viewH/2;
- const pxLeft=mapCenterPx.x+(left-WORLD/2)/mapUnitsPerTilePixel,pxRight=mapCenterPx.x+(right-WORLD/2)/mapUnitsPerTilePixel;
- const pxTop=mapCenterPx.y+(top-WORLD/2)/mapUnitsPerTilePixel,pxBottom=mapCenterPx.y+(bottom-WORLD/2)/mapUnitsPerTilePixel;
- const minX=Math.floor(pxLeft/TILE_SIZE)-1,maxX=Math.floor(pxRight/TILE_SIZE)+1,minY=Math.floor(pxTop/TILE_SIZE)-1,maxY=Math.floor(pxBottom/TILE_SIZE)+1,n=2**TILE_Z;
- ctx.fillStyle='#283c35';ctx.fillRect(left,top,viewW,viewH);
- for(let ty=minY;ty<=maxY;ty++)for(let tx=minX;tx<=maxX;tx++){
-  if(ty<0||ty>=n)continue;const wrapped=((tx%n)+n)%n,tile=getTile(wrapped,ty);
-  const wx=WORLD/2+(tx*TILE_SIZE-mapCenterPx.x)*mapUnitsPerTilePixel;
-  const wy=WORLD/2+(ty*TILE_SIZE-mapCenterPx.y)*mapUnitsPerTilePixel;
-  const size=TILE_SIZE*mapUnitsPerTilePixel;
-  if(tile.ready)ctx.drawImage(tile.img,wx,wy,size,size);
- }
-}
-function drawWorld(){
- drawSatellite();
- for(const f of fires)drawFire(f);
- if(job){ctx.strokeStyle='#ffd05d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(job.x,job.y,24+Math.sin(time*4)*4,0,7);ctx.stroke();ctx.fillStyle='#ffd05d';ctx.font='bold 16px sans-serif';ctx.fillText(job.fire?'🔥':'✚',job.x-8,job.y-30);if(!job.fire)drawPerson({x:job.x,y:job.y},true)}
- drawCar(truck.x,truck.y,truck.a,'#bd332e',true);
- if(!inTruck){drawPerson(player);ctx.fillStyle='#f4ce55';ctx.beginPath();ctx.arc(player.x,player.y-15,4,0,7);ctx.fill()}
-}
+function drawWorld(){drawRoads();for(const t of trees)drawTree(t);for(const b of buildings)drawBuilding(b);for(const c of parked)drawCar(c.x,c.y,c.a,c.color);for(const t of traffic)drawCar(t.x,t.y,t.a,t.color);for(const w of walkers)drawPerson(w);for(const f of fires)drawFire(f);if(job){ctx.strokeStyle='#ffd05d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(job.x,job.y,24+Math.sin(time*4)*4,0,7);ctx.stroke();ctx.fillStyle='#ffd05d';ctx.font='bold 16px sans-serif';ctx.fillText(job.fire?'🔥':'✚',job.x-8,job.y-30);if(!job.fire)drawPerson({x:job.x,y:job.y},true)}drawCar(truck.x,truck.y,truck.a,'#bd332e',true);if(!inTruck)drawPerson(player)}
 function render(){ctx.clearRect(0,0,W,H);const scale=Math.min(W/560,H/760);ctx.save();ctx.translate(W/2-cam.x*scale,H/2-cam.y*scale);ctx.scale(scale,scale);drawWorld();ctx.restore();}
 
-function updateTruck(dt){let throttle=-joy.y,steer=joy.x;truck.v+=throttle*95*dt;truck.v*=Math.pow(throttle===0?.91:.985,dt*60);truck.v=clamp(truck.v,-55,125);let grip=clamp(Math.abs(truck.v)/38,.18,1);truck.a+=steer*2.15*grip*dt*(truck.v<0?-1:1);let nx=truck.x+Math.sin(truck.a)*truck.v*dt,ny=truck.y-Math.cos(truck.a)*truck.v*dt;
+function updateTruck(dt){let throttle=-joy.y,steer=joy.x;truck.v+=throttle*82*dt;truck.v*=Math.pow(throttle===0?.94:.99,dt*60);truck.v=clamp(truck.v,-42,92);let grip=clamp(Math.abs(truck.v)/24,0,1);if(grip>.02)truck.a+=steer*1.65*grip*dt*(truck.v<0?-1:1);let nx=truck.x+Math.sin(truck.a)*truck.v*dt,ny=truck.y-Math.cos(truck.a)*truck.v*dt;
  // swept substeps prevent tunnelling through buildings
  let steps=Math.max(1,Math.ceil(Math.abs(truck.v*dt)/5));let ox=truck.x,oy=truck.y,hit=false;for(let i=1;i<=steps;i++){let x=ox+(nx-ox)*i/steps,y=oy+(ny-oy)*i/steps;if(blocked(x,y,17,true)){hit=true;break}truck.x=x;truck.y=y}
  if(hit){truck.v*=-.22;showToast('СТОЛКНОВЕНИЕ · СБРОСЬТЕ СКОРОСТЬ')}
