@@ -8,9 +8,9 @@
 </style></head><body>
 <canvas id="game"></canvas>
 <div id="hud"><div class="top"><div class="panel"><div class="brand">🚒 МЧС · ИЖЕВСК</div><div class="sub">Дежурная смена · Городской округ</div></div><div class="panel stats">💰 <b id="money">0 ₽</b><br>⭐ <b id="xp">0</b> баллов<br>💧 <b id="water">100%</b><br><b id="clock">00:00</b></div></div>
-<div class="panel mission"><strong>ДИСПЕТЧЕРСКАЯ</strong><span id="missionText">Заступите на смену. Ижевск ждёт.</span></div><div class="hint" id="hint">Джойстик — ходьба / руль</div><div class="toast" id="toast"></div>
+<div class="panel mission"><strong>ДИСПЕТЧЕРСКАЯ</strong><span id="missionText">Заступите на смену. Ижевск ждёт.</span></div><div class="hint" id="hint">Джойстик — ходьба / руль</div><div style="position:fixed;right:8px;bottom:calc(145px + env(safe-area-inset-bottom));font-size:8px;color:#fff;background:#101a20b8;padding:3px 5px;border-radius:5px;pointer-events:none">Imagery © Esri, Maxar, Earthstar Geographics, GIS User Community</div><div class="toast" id="toast"></div>
 <div class="bottom"><div class="joy" id="joy"><div class="stick" id="stick"></div></div><div class="actions"><button class="act" id="vehicle"><span>🚒</span>МАШИНА</button><button class="act" id="interact"><span>✋</span>ДЕЙСТВИЕ</button><button class="act" id="siren"><span>🚨</span>СИРЕНА</button><button class="act primary" id="hose"><span>💦</span>ТУШИТЬ</button></div></div></div>
-<div id="start"><div class="intro"><div class="tag">IZHEVSK · TOP-DOWN 2D</div><h1>МЧС: Ижевск</h1><p>Полноценная 2D-версия: вид сверху, кварталы, дворы, набережная пруда, пожарная часть и живой транспорт.</p><p><b>Пешком:</b> джойстик — движение. <b>В машине:</b> джойстик — газ и поворот, отпусти — торможение. Столкновения, инерция и препятствия работают.</p><button id="play">ЗАСТУПИТЬ НА СМЕНУ</button></div></div>
+<div id="start"><div class="intro"><div class="tag">IZHEVSK · TOP-DOWN 2D</div><h1>МЧС: Ижевск</h1><p>Реальная спутниковая подложка Ижевска с игровыми машинами и вызовами. Для загрузки снимков нужен интернет.</p><p><b>Пешком:</b> джойстик — движение. <b>В машине:</b> джойстик — газ и поворот, отпусти — торможение. Столкновения, инерция и препятствия работают.</p><button id="play">ЗАСТУПИТЬ НА СМЕНУ</button></div></div>
 <script>
 (()=>{
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
@@ -49,7 +49,7 @@ function makeCity(){
 makeCity();
 function showToast(t){toastEl.textContent=t;toastEl.style.display='block';toastT=2.6}
 function circleRect(x,y,r,b){let px=clamp(x,b.x-b.w/2,b.x+b.w/2),py=clamp(y,b.y-b.h/2,b.y+b.h/2);return (x-px)**2+(y-py)**2<r*r}
-function blocked(x,y,r,ignoreStation=false){if(x<35||y<35||x>WORLD-35||y>WORLD-35)return true;if(y<180&&x>100&&x<WORLD-100)return true;for(const b of buildings){if(ignoreStation&&b.type==='station')continue;if(circleRect(x,y,r,b))return true}for(const t of trees){if(Math.hypot(x-t.x,y-t.y)<r+t.r*.7)return true}return false}
+function blocked(x,y,r,ignoreStation=false){return x<35||y<35||x>WORLD-35||y>WORLD-35}for(const t of trees){if(Math.hypot(x-t.x,y-t.y)<r+t.r*.7)return true}return false}
 function moveCircle(obj,dx,dy,r){let nx=obj.x+dx;if(!blocked(nx,obj.y,r))obj.x=nx;let ny=obj.y+dy;if(!blocked(obj.x,ny,r))obj.y=ny}
 function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
 function drawRoads(){
@@ -74,19 +74,38 @@ function drawTree(t){ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse
 function drawCar(x,y,a,color,emergency=false){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-17,-9,39,23);ctx.fillStyle=color;roundRect(-20,-12,40,24,5,color,'#161d20');ctx.fillStyle='#5e7d89';roundRect(-8,-9,17,18,3,'#5e7d89');ctx.fillStyle='#20272a';ctx.fillRect(-16,-15,8,4);ctx.fillRect(8,-15,8,4);ctx.fillRect(-16,11,8,4);ctx.fillRect(8,11,8,4);ctx.fillStyle='#fff0c4';ctx.fillRect(17,-8,3,5);ctx.fillRect(17,4,3,5);if(emergency){ctx.fillStyle=siren&&Math.floor(time*7)%2?'#f33':'#39a9ff';ctx.fillRect(-5,-14,10,4);ctx.fillStyle='#fff';ctx.font='bold 7px sans-serif';ctx.fillText('МЧС',-9,3)}ctx.restore()}
 function drawPerson(p,isVictim=false){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(p.x+2,p.y+5,7,4,0,0,7);ctx.fill();ctx.fillStyle=isVictim?'#f0a13c':'#d7d9d2';ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill();ctx.fillStyle='#d7aa8a';ctx.beginPath();ctx.arc(p.x,p.y-7,4,0,7);ctx.fill()}
 function drawFire(f){for(let i=0;i<5;i++){let flick=Math.sin(time*8+i*2)*4;ctx.fillStyle=i%2?'#ff8b21':'#ffd052';ctx.beginPath();ctx.moveTo(f.x-10+i*4,f.y+13);ctx.quadraticCurveTo(f.x-17+i*3,f.y-8+flick,f.x-5+i*4,f.y-24-Math.abs(flick));ctx.quadraticCurveTo(f.x+4+i*3,f.y-5,f.x+10+i*2,f.y+13);ctx.fill()}ctx.fillStyle='rgba(65,67,65,.4)';for(let i=0;i<4;i++){ctx.beginPath();ctx.arc(f.x+Math.sin(time+i)*8,f.y-30-i*12,8+i*2,0,7);ctx.fill()}}
-function drawWorld(){drawRoads();for(const t of trees)drawTree(t);for(const b of buildings)drawBuilding(b);
- // road markings, parked cars, street lamps
- for(let p of roads)for(let q=80;q<WORLD;q+=145){ctx.fillStyle='#e2d9b8';ctx.fillRect(p+roadW/2-5,q,4,12);ctx.fillRect(q,p-roadW/2+1,12,4)}
- for(const c of parked)drawCar(c.x,c.y,c.a,c.color);
- for(const t of traffic)drawCar(t.x,t.y,t.a,t.color);
- for(const w of walkers)drawPerson(w);
+
+const MAP_LAT=56.8527, MAP_LON=53.2045, TILE_Z=17, TILE_SIZE=256, METRES_PER_UNIT=2;
+const tileCache=new Map();
+const latRad=MAP_LAT*Math.PI/180;
+const worldPixel=(lon,lat,z)=>{const n=2**z;return {x:(lon+180)/360*n*TILE_SIZE,y:(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2*n*TILE_SIZE}};
+const mapCenterPx=worldPixel(MAP_LON,MAP_LAT,TILE_Z);
+const mapUnitsPerTilePixel=(156543.03392*Math.cos(latRad)/(2**TILE_Z))/METRES_PER_UNIT;
+function getTile(x,y){const key=TILE_Z+'/'+x+'/'+y;if(tileCache.has(key))return tileCache.get(key);const img=new Image();img.decoding='async';img.src='https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+TILE_Z+'/'+y+'/'+x;const item={img,ready:false};img.onload=()=>item.ready=true;tileCache.set(key,item);return item}
+function drawSatellite(){
+ const scale=Math.min(W/560,H/760),viewW=W/scale,viewH=H/scale;
+ const left=cam.x-viewW/2,right=cam.x+viewW/2,top=cam.y-viewH/2,bottom=cam.y+viewH/2;
+ const pxLeft=mapCenterPx.x+(left-WORLD/2)/mapUnitsPerTilePixel,pxRight=mapCenterPx.x+(right-WORLD/2)/mapUnitsPerTilePixel;
+ const pxTop=mapCenterPx.y+(top-WORLD/2)/mapUnitsPerTilePixel,pxBottom=mapCenterPx.y+(bottom-WORLD/2)/mapUnitsPerTilePixel;
+ const minX=Math.floor(pxLeft/TILE_SIZE)-1,maxX=Math.floor(pxRight/TILE_SIZE)+1,minY=Math.floor(pxTop/TILE_SIZE)-1,maxY=Math.floor(pxBottom/TILE_SIZE)+1,n=2**TILE_Z;
+ ctx.fillStyle='#283c35';ctx.fillRect(left,top,viewW,viewH);
+ for(let ty=minY;ty<=maxY;ty++)for(let tx=minX;tx<=maxX;tx++){
+  if(ty<0||ty>=n)continue;const wrapped=((tx%n)+n)%n,tile=getTile(wrapped,ty);
+  const wx=WORLD/2+(tx*TILE_SIZE-mapCenterPx.x)*mapUnitsPerTilePixel;
+  const wy=WORLD/2+(ty*TILE_SIZE-mapCenterPx.y)*mapUnitsPerTilePixel;
+  const size=TILE_SIZE*mapUnitsPerTilePixel;
+  if(tile.ready)ctx.drawImage(tile.img,wx,wy,size,size);
+ }
+}
+function drawWorld(){
+ drawSatellite();
  for(const f of fires)drawFire(f);
  if(job){ctx.strokeStyle='#ffd05d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(job.x,job.y,24+Math.sin(time*4)*4,0,7);ctx.stroke();ctx.fillStyle='#ffd05d';ctx.font='bold 16px sans-serif';ctx.fillText(job.fire?'🔥':'✚',job.x-8,job.y-30);if(!job.fire)drawPerson({x:job.x,y:job.y},true)}
  drawCar(truck.x,truck.y,truck.a,'#bd332e',true);
  if(!inTruck){drawPerson(player);ctx.fillStyle='#f4ce55';ctx.beginPath();ctx.arc(player.x,player.y-15,4,0,7);ctx.fill()}
 }
-function render(){ctx.clearRect(0,0,W,H);const scale=Math.min(W/750,H/650)*cam.zoom;ctx.save();ctx.translate(W/2-cam.x*scale,H/2-cam.y*scale);ctx.scale(scale,scale);drawWorld();ctx.restore();}
-// Collision-aware vehicle dynamics
+function render(){ctx.clearRect(0,0,W,H);const scale=Math.min(W/560,H/760);ctx.save();ctx.translate(W/2-cam.x*scale,H/2-cam.y*scale);ctx.scale(scale,scale);drawWorld();ctx.restore();}
+
 function updateTruck(dt){let throttle=-joy.y,steer=joy.x;truck.v+=throttle*95*dt;truck.v*=Math.pow(throttle===0?.91:.985,dt*60);truck.v=clamp(truck.v,-55,125);let grip=clamp(Math.abs(truck.v)/38,.18,1);truck.a+=steer*2.15*grip*dt*(truck.v<0?-1:1);let nx=truck.x+Math.sin(truck.a)*truck.v*dt,ny=truck.y-Math.cos(truck.a)*truck.v*dt;
  // swept substeps prevent tunnelling through buildings
  let steps=Math.max(1,Math.ceil(Math.abs(truck.v*dt)/5));let ox=truck.x,oy=truck.y,hit=false;for(let i=1;i<=steps;i++){let x=ox+(nx-ox)*i/steps,y=oy+(ny-oy)*i/steps;if(blocked(x,y,17,true)){hit=true;break}truck.x=x;truck.y=y}
@@ -104,7 +123,7 @@ function update(dt){time+=dt;
  if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.style.display='none'}
  let target=inTruck?truck:player;cam.x+=(target.x-cam.x)*Math.min(1,dt*5);cam.y+=(target.y-cam.y)*Math.min(1,dt*5);
  // Portrait-first framing: keep the active area large enough to read on phones.
- let zoomTarget=Math.min(W/470,H/740);cam.zoom+=(zoomTarget-cam.zoom)*Math.min(1,dt*5);
+ cam.zoom=1;
  document.getElementById('money').textContent=money.toLocaleString('ru-RU')+' ₽';document.getElementById('xp').textContent=xp;document.getElementById('water').textContent=Math.floor(water)+'%';document.getElementById('clock').textContent=new Date(time*1000).toISOString().slice(14,19);
 }
 function finishJob(msg){money+=job.pay;xp+=job.xp;job=null;fires.length=0;callIn=15;document.getElementById('missionText').textContent='Вызов выполнен. Диспетчер готовит следующий.';showToast(msg)}
